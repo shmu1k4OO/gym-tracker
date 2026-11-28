@@ -1,0 +1,108 @@
+"""Справочники упражнений.
+
+ВАЖНО: при добавлении упражнения обновляйте ОБА словаря EXERCISE_NAMES
+и EXERCISE_CATEGORIES, а также массив EXERCISES в index.html (id должны совпадать).
+"""
+
+EXERCISE_NAMES = {
+    # Грудь
+    "bench_press": "Жим лежа",
+    "dumbbell bench press on a horizontal bench": "Жим гантелей на скамье",
+    "dumbbell bench press": "Жим гантелей в наклоне",
+    "breeding in a crossover": "Разведения в кроссовере",
+    "butterfly on the chest": "Бабочка",
+    "machine chest press": "Жим от груди в тренажёре",
+    # Ноги
+    "squat": "Присед",
+    "deadlift": "Становая тяга",
+    "leg press in the simulator": "Жим ногами платформы",
+    "leg curls and extensions in a machine": "Сгибания в тренажёре",
+    "leg extensions in a machine": "Разгибания в тренажёре",
+    "romanian deadlift": "Румынская тяга",
+    # Спина
+    "pull-ups": "Подтягивания",
+    "the thrust of the vertical block to the chest": "Тяга вертикального блока к груди",
+    "the thrust of the vertical block": "Тяга вертикального блока",
+    "horizontal block thrust": "Тяга горизонтального блока",
+    "dumbbell shrugs": "Шраги с гантелями",
+    "barbell shrugs in the simulator": "Шраги в смите",
+    "chest-supported row": "Гребная тяга с упором в грудь",
+    "dumbbell rows lying on a bench": "Тяга гантелей лежа на скамье",
+    "dumbbell rows with knee support": "Тяга гантелей с упором в колено",
+    "single-arm cable abduction": "Отведения в блоке одной рукой",
+    "pullover": "Пуловер",
+    # Руки
+    "swing with dumbbells to the sides": "Махи в стороны",
+    "rear delt fly": "Бабочка на заднюю дельту",
+    "shoulder press": "Жим гантелей сидя",
+    "reverse-grip barbell curl": "Бицепс со штангой обратным хватом",
+    "lifting a barbell on biceps": "Подъём штанги на бицепс",
+    "lifting a dumbells on biceps": "Подъём на бицепс с гантелями",
+    "incline barbell triceps extension": "Трицепс со штангой под углом 30°",
+    "french dumbbell bench press": "Французский жим",
+    "biceps hammers": "Молотки на бицепс",
+    "bicep in the bicep machine": "Бицепс в бицепс машине",
+    "triceps in the triceps machine": "Трицепс в трицепс машине",
+    "triceps pushdown V": "Трицепс в блоке V-образный",
+    "triceps pushdown C": "Трицепс в блоке с канатом",
+    "bicep in a bent‑over position with a barbell": "Бицепс в наклоне с штангой",
+    "biceps in a lying incline position with dumbbells": "Бицепс в наклоне лежа с гантелями",
+    "spider curls with dumbbells": "Спайдер кёрлс с гантелями(на пик бицепса)",
+    "reverse pec deck for rear delts": "Обратная бабочка на заднюю дельту",
+    "military press": "Армейский жим",
+    "overhead dumbbell triceps extension": "Трицепс с гантелью из-за головы",
+    "wrist curls": "Сгибания запястий (предплечье)",
+    "reverse wrist curls": "Разгибания запястий (предплечье)",
+}
+
+
+EXERCISE_CATEGORIES = {
+    # Грудь
+    "bench_press": "Грудь",
+    "dumbbell bench press on a horizontal bench": "Грудь",
+    "dumbbell bench press": "Грудь",
+    "breeding in a crossover": "Грудь",
+    "butterfly on the chest": "Грудь",
+    "machine chest press": "Грудь",
+    # Ноги
+    "squat": "Ноги",
+    "deadlift": "Ноги",
+    "leg press in the simulator": "Ноги",
+    "leg curls and extensions in a machine": "Ноги",
+    "leg extensions in a machine": "Ноги",
+    "romanian deadlift": "Ноги",
+    # Спина
+    "pull-ups": "Спина",
+    "the thrust of the vertical block to the chest": "Спина",
+    "the thrust of the vertical block": "Спина",
+    "horizontal block thrust": "Спина",
+    "dumbbell shrugs": "Спина",
+    "barbell shrugs in the simulator": "Спина",
+    "chest-supported row": "Спина",
+    "dumbbell rows lying on a bench": "Спина",
+    "dumbbell rows with knee support": "Спина",
+    "single-arm cable abduction": "Спина",
+    "pullover": "Спина",
+    # Руки
+    "swing with dumbbells to the sides": "Руки",
+    "rear delt fly": "Руки",
+    "shoulder press": "Руки",
+    "reverse-grip barbell curl": "Руки",
+    "lifting a barbell on biceps": "Руки",
+    "lifting a dumbells on biceps": "Руки",
+    "incline barbell triceps extension": "Руки",
+    "french dumbbell bench press": "Руки",
+    "biceps hammers": "Руки",
+    "bicep in the bicep machine": "Руки",
+    "triceps in the triceps machine": "Руки",
+    "triceps pushdown V": "Руки",
+    "triceps pushdown C": "Руки",
+    "bicep in a bent‑over position with a barbell": "Руки",
+    "biceps in a lying incline position with dumbbells": "Руки",
+    "spider curls with dumbbells": "Руки",
+    "reverse pec deck for rear delts": "Руки",
+    "military press": "Руки",
+    "overhead dumbbell triceps extension": "Руки",
+    "wrist curls": "Руки",
+    "reverse wrist curls": "Руки",
+}

@@ -1,0 +1,16 @@
+.env
+*.db
+*.sqlite3
+fitness.db
+.venv/
+venv/
+env/
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.vscode/
+.idea/
+
+*.log

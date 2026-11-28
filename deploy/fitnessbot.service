@@ -1,0 +1,18 @@
+[Unit]
+Description=Fitness Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shmu1k4OO
+WorkingDirectory=/home/shmu1k4OO/PythonTgv1
+ExecStart=/home/shmu1k4OO/PythonTgv1/.venv/bin/python app/main.py
+Restart=always
+RestartSec=5
+# Логи идут в journalctl
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
