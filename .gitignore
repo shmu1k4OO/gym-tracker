@@ -14,3 +14,8 @@ __pycache__/
 .idea/
 
 *.log
+*.db-wal
+*.db-shm
+fitness.db-wal
+fitness.db-shm
+
