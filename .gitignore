@@ -13,9 +13,12 @@ __pycache__/
 .vscode/
 .idea/
 
+
 *.log
 *.db-wal
 *.db-shm
 fitness.db-wal
 fitness.db-shm
+
+AGENTS.md
 
