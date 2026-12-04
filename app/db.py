@@ -307,14 +307,47 @@ def insert_workout(
 
 
 def get_session_workouts(session_id: int):
-    """Подходы сессии: (exercise_id, weight, reps, est_1rm)."""
+    """Подходы сессии: (id, exercise_id, weight, reps, est_1rm)."""
     with get_db() as conn:
         cursor = conn.execute(
-            '''SELECT exercise_id, weight, reps, est_1rm FROM workouts
+            '''SELECT id, exercise_id, weight, reps, est_1rm FROM workouts
                WHERE session_id = ? ORDER BY date ASC''',
             (session_id,),
         )
         return cursor.fetchall()
+
+
+def delete_workout(workout_id: int, tg_id: int):
+    """Удалить подход, если он принадлежит пользователю.
+
+    Возвращает id сессии, из которой удалён подход, либо None (если не найден
+    или принадлежит другому пользователю).
+    """
+    with get_db() as conn:
+        row = conn.execute(
+            '''SELECT workouts.session_id FROM workouts
+               JOIN sessions ON workouts.session_id = sessions.id
+               WHERE workouts.id = ? AND sessions.user_id = ?''',
+            (workout_id, tg_id),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute("DELETE FROM workouts WHERE id = ?", (workout_id,))
+        return row[0]
+
+
+def delete_session(session_id: int, tg_id: int) -> bool:
+    """Удалить тренировку и все её подходы (если сессия принадлежит пользователю)."""
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT id FROM sessions WHERE id = ? AND user_id = ?",
+            (session_id, tg_id),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute("DELETE FROM workouts WHERE session_id = ?", (session_id,))
+        conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+        return True
 
 
 def get_user_workout_rows(tg_id: int):

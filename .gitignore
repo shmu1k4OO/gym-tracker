@@ -26,3 +26,8 @@ AGENTS.md
 charts/
 *.png
 
+# Личные данные: экспорт чата и восстановленная история
+messages.html
+history_restored.csv
+fitness_restored.db
+
