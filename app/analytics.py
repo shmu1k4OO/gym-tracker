@@ -7,7 +7,7 @@ import urllib.parse
 
 from app.config import WEBAPP_URL
 from app.constants import EXERCISE_CATEGORIES
-from app.db import get_user_workout_rows
+from app.db import get_user_profile, get_user_workout_rows
 
 # Небольшой кэш, чтобы не гонять тяжёлый JOIN на каждое сохранение подхода.
 CACHE_TTL_SECONDS = 30.0
@@ -66,9 +66,22 @@ def invalidate_analytics(user_id: int) -> None:
 
 
 def build_webapp_url(user_id: int) -> str:
-    """Собрать URL веб-приложения с зашитой в base64 аналитикой пользователя."""
+    """Собрать URL веб-приложения с зашитой в base64 аналитикой пользователя.
+
+    Помимо аналитики передаём вес тела атлета (bodyweight) — он нужен фронтенду,
+    чтобы считать эффективную нагрузку для упражнений с собственным весом.
+    """
     analytics = get_user_analytics_cached(user_id)
-    json_str = json.dumps(analytics, ensure_ascii=False, separators=(',', ':'))
+    profile = get_user_profile(user_id)
+    bodyweight = profile[1] if profile and profile[1] else 0
+
+    payload = {
+        "best_1rm": analytics["best_1rm"],
+        "muscle_balance": analytics["muscle_balance"],
+        "total_sets": analytics["total_sets"],
+        "bodyweight": bodyweight,
+    }
+    json_str = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
     b64_str = base64.urlsafe_b64encode(json_str.encode('utf-8')).decode('utf-8')
     sep = '&' if '?' in WEBAPP_URL else '?'
     return f"{WEBAPP_URL}{sep}stats={urllib.parse.quote(b64_str)}"

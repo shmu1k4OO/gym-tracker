@@ -20,7 +20,7 @@ from aiogram import Bot, Dispatcher  # noqa: E402
 
 from app.config import BOT_TOKEN
 from app.db import init_db
-from app.handlers import common, history, profile, sessions, webapp
+from app.handlers import common, history, profile, reports, sessions, webapp
 
 logging.basicConfig(
     level=logging.INFO,
@@ -44,6 +44,7 @@ def create_dispatcher() -> Dispatcher:
     dp.include_router(profile.router)
     dp.include_router(sessions.router)
     dp.include_router(history.router)
+    dp.include_router(reports.router)
     dp.include_router(webapp.router)
     return dp
 

@@ -7,7 +7,9 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app.config import is_allowed
+from app.constants import LEVELS
 from app.db import get_user_profile, upsert_profile
+from app.keyboards import level_keyboard
 from app.states import ProfileForm
 
 router = Router(name="profile")
@@ -22,14 +24,15 @@ async def start_profile(message: types.Message, state: FSMContext) -> None:
     user_data = await asyncio.to_thread(get_user_profile, message.from_user.id)
 
     if user_data and user_data[0] is not None:
-        age, weight, height, gender, exp = user_data
+        age, weight, height, gender, exp, level = user_data
         profile_text = (
             f"👤 <b>Твои параметры:</b>\n\n"
             f"Возраст: {age}\n"
             f"Вес: {weight} кг\n"
             f"Рост: {height} см\n"
             f"Пол: {gender}\n"
-            f"Стаж: {exp} мес."
+            f"Стаж: {exp} мес.\n"
+            f"Уровень: {LEVELS.get(level, '—')}"
         )
         ikb = InlineKeyboardMarkup(
             inline_keyboard=[
@@ -115,18 +118,39 @@ async def process_experience(message: types.Message, state: FSMContext) -> None:
         return
 
     await state.update_data(experience_months=int(message.text))
-    data = await state.get_data()
+    await message.answer(
+        "Укажи свой уровень подготовки:",
+        reply_markup=level_keyboard(),
+    )
+    await state.set_state(ProfileForm.waiting_for_level)
 
+
+@router.callback_query(ProfileForm.waiting_for_level, F.data.startswith("set_level_"))
+async def process_level(callback: types.CallbackQuery, state: FSMContext) -> None:
+    if not is_allowed(callback.from_user.id):
+        await callback.answer()
+        return
+
+    level = callback.data.replace("set_level_", "")
+    if level not in LEVELS:
+        await callback.answer("Неизвестный уровень", show_alert=True)
+        return
+
+    data = await state.get_data()
     await asyncio.to_thread(
         upsert_profile,
-        message.from_user.id,
-        message.from_user.first_name,
+        callback.from_user.id,
+        callback.from_user.first_name,
         data['age'],
         data['weight'],
         data['height'],
         data['gender'],
         data['experience_months'],
+        level,
     )
 
     await state.clear()
-    await message.answer("✅ Профиль успешно сохранён!")
+    await callback.message.answer(
+        f"✅ Профиль успешно сохранён! Уровень: {LEVELS[level]}"
+    )
+    await callback.answer()

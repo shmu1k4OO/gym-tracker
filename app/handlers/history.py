@@ -64,9 +64,12 @@ async def show_session_details(callback: types.CallbackQuery) -> None:
         response = f"📋 <b>Тренировка: {name}</b>\n📅 {date_str}\n\n<i>Подходов не найдено.</i>"
     else:
         response = f"📋 <b>Тренировка: {name}</b>\n📅 {date_str}\n\n<b>Подходы:</b>\n"
-        for w in workouts:
-            ru_name = EXERCISE_NAMES.get(w[0], w[0])
-            response += f"• {ru_name}: {w[1]}кг x {w[2]}\n"
+        for exercise_id, weight, reps, est_1rm in workouts:
+            ru_name = EXERCISE_NAMES.get(exercise_id, exercise_id)
+            line = f"• {ru_name}: {weight:g}кг x {reps}"
+            if est_1rm:
+                line += f" (1ПМ ≈ {est_1rm:g})"
+            response += line + "\n"
 
     await callback.message.answer(response, parse_mode="HTML")
     await callback.answer()

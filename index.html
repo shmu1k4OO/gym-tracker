@@ -702,6 +702,30 @@
         .toast.show {
             transform: translateX(-50%) translateY(0);
         }
+
+        /* Переключатель режима для упражнений с собственным весом */
+        .seg-control {
+            display: flex;
+            gap: 6px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .seg-btn.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary-hover);
+        }
     </style>
 </head>
 <body>
@@ -769,11 +793,20 @@
                     <span class="selected-prev" id="selectedExPrev">Грудь</span>
                 </div>
 
+                <!-- Режим для упражнений с собственным весом (подтягивания) -->
+                <div class="control-group" id="bwModeGroup" style="display: none;">
+                    <span class="control-label">Режим (собственный вес)</span>
+                    <div class="seg-control">
+                        <button type="button" class="seg-btn active" id="bwBtnSelf" onclick="setBwMode('self')">Собственный вес</button>
+                        <button type="button" class="seg-btn" id="bwBtnWeighted" onclick="setBwMode('weighted')">С отягощением</button>
+                    </div>
+                </div>
+
                 <!-- Вес -->
                 <div class="control-group">
                     <div class="control-label-row">
-                        <span class="control-label">Вес (кг)</span>
-                        <div class="quick-chips">
+                        <span class="control-label" id="weightLabel">Вес (кг)</span>
+                        <div class="quick-chips" id="weightChips">
                             <span class="q-chip" onclick="setWeight(20)">20</span>
                             <span class="q-chip" onclick="setWeight(40)">40</span>
                             <span class="q-chip" onclick="setWeight(60)">60</span>
@@ -781,7 +814,7 @@
                             <span class="q-chip" onclick="setWeight(100)">100</span>
                         </div>
                     </div>
-                    <div class="stepper-row">
+                    <div class="stepper-row" id="weightStepper">
                         <button type="button" class="step-btn" onclick="changeWeight(-5)">-5</button>
                         <button type="button" class="step-btn" onclick="changeWeight(-2.5)">-2.5</button>
                         <input type="number" id="weight" class="value-input" step="0.5" inputmode="decimal" enterkeyhint="done" placeholder="0">
@@ -896,11 +929,14 @@
             { id: "breeding in a crossover", name: "Разведения в кроссовере", cat: "Грудь" },
             { id: "butterfly on the chest", name: "Бабочка", cat: "Грудь" },
             { id: "machine chest press", name: "Жим от груди в тренажёре", cat: "Грудь" },
+            { id: "incline barbell bench press", name: "Жим штанги на наклонной скамье", cat: "Грудь" },
             // Спина
-            { id: "pull-ups", name: "Подтягивания", cat: "Спина" },
+            { id: "pull-ups", name: "Подтягивания", cat: "Спина", bodyweight: true },
             { id: "the thrust of the vertical block to the chest", name: "Тяга вертикального блока к груди", cat: "Спина" },
             { id: "the thrust of the vertical block", name: "Тяга вертикального блока", cat: "Спина" },
             { id: "horizontal block thrust", name: "Тяга горизонтального блока", cat: "Спина" },
+            { id: "horizontal block thrust to the chest", name: "Тяга горизонтального блока к груди", cat: "Спина" },
+            { id: "barbell bent-over row", name: "Тяга штанги в наклоне", cat: "Спина" },
             { id: "dumbbell shrugs", name: "Шраги с гантелями", cat: "Спина" },
             { id: "barbell shrugs in the simulator", name: "Шраги в смите", cat: "Спина" },
             { id: "chest-supported row", name: "Гребная тяга с упором в грудь", cat: "Спина" },
@@ -989,10 +1025,23 @@
                         muscle_balance: parsed.muscle_balance || serverStats.muscle_balance,
                         total_sets: parsed.total_sets || 0
                     };
+                    userBodyweight = Number(parsed.bodyweight) || 0;
                 }
             } catch (err) {
                 console.warn("Не удалось прочитать stats из URL:", err);
             }
+        }
+
+        // Вес тела атлета (из профиля, приходит в payload) — нужен для расчёта
+        // эффективной нагрузки в упражнениях с собственным весом.
+        let userBodyweight = 0;
+
+        // Режим упражнений с собственным весом: "self" (собственный вес) | "weighted" (с отягощением).
+        let bwMode = "self";
+
+        function isBodyweightExercise(id) {
+            const ex = EXERCISES.find(e => e.id === id);
+            return !!(ex && ex.bodyweight);
         }
 
         // Формула Бжицки на клиенте (точно такая же, как в твоем bot.py)
@@ -1286,12 +1335,27 @@
             document.getElementById("selectedExName").textContent = ex.name;
 
             const prev = historyMap[id];
-            if (prev) {
-                document.getElementById("weight").value = prev.weight;
-                document.getElementById("reps").value = prev.reps;
+            const bw = !!ex.bodyweight;
+            document.getElementById("bwModeGroup").style.display = bw ? "flex" : "none";
+
+            // Повторения: из истории либо прежнее значение.
+            const repsInput = document.getElementById("reps");
+            repsInput.value = prev ? prev.reps : (repsInput.value || 10);
+
+            if (bw) {
+                const mode = (prev && prev.bw) ? prev.bw : "self";
+                setBwMode(mode, true);
+                if (mode === "weighted") {
+                    document.getElementById("weight").value = prev ? prev.weight : 0;
+                }
             } else {
-                if (!document.getElementById("weight").value) document.getElementById("weight").value = 60;
-                if (!document.getElementById("reps").value) document.getElementById("reps").value = 10;
+                bwMode = "self";
+                document.getElementById("weightLabel").textContent = "Вес (кг)";
+                const wInput = document.getElementById("weight");
+                wInput.disabled = false;
+                document.getElementById("weightStepper").style.display = "grid";
+                document.getElementById("weightChips").style.display = "flex";
+                wInput.value = prev ? prev.weight : (wInput.value || 60);
             }
 
             renderExercises();
@@ -1346,12 +1410,66 @@
             syncButtons();
         }
 
-        function syncButtons() {
-            const w = parseWeightValue();
-            const r = parseRepsValue();
-            const valid = w > 0 && r > 0;
+        // Переключение режима для упражнений с собственным весом.
+        function setBwMode(mode, silent) {
+            const wasSelf = bwMode === "self";
+            bwMode = mode;
 
-            const current1RM = calcBrzycki1RM(w, r);
+            document.getElementById("bwBtnSelf").classList.toggle("active", mode === "self");
+            document.getElementById("bwBtnWeighted").classList.toggle("active", mode === "weighted");
+
+            const label = document.getElementById("weightLabel");
+            const wInput = document.getElementById("weight");
+            const stepper = document.getElementById("weightStepper");
+            const chips = document.getElementById("weightChips");
+
+            if (mode === "self") {
+                label.textContent = userBodyweight > 0
+                    ? `Собственный вес (${userBodyweight} кг)`
+                    : "Собственный вес (заполни профиль)";
+                wInput.value = "";
+                wInput.disabled = true;
+                stepper.style.display = "none";
+                chips.style.display = "none";
+            } else {
+                label.textContent = "Отягощение (кг)";
+                wInput.disabled = false;
+                stepper.style.display = "grid";
+                chips.style.display = "flex";
+                if (wasSelf || wInput.value === "") wInput.value = 0;
+            }
+
+            if (!silent) {
+                hideKeyboard();
+                haptic("light");
+            }
+            syncButtons();
+        }
+
+        // Эффективная нагрузка: для упражнений с собственным весом это вес тела
+        // (+ отягощение в режиме "weighted"), иначе — введённый рабочий вес.
+        function currentLoad() {
+            if (isBodyweightExercise(selectedExId)) {
+                return bwMode === "self"
+                    ? userBodyweight
+                    : (userBodyweight + parseWeightValue());
+            }
+            return parseWeightValue();
+        }
+
+        function formatLoad(load) {
+            if (isBodyweightExercise(selectedExId)) {
+                return bwMode === "self" ? `СВ ${load} кг` : `СВ + ${parseWeightValue()} кг`;
+            }
+            return `${load} кг`;
+        }
+
+        function syncButtons() {
+            const load = currentLoad();
+            const r = parseRepsValue();
+            const valid = load > 0 && r > 0;
+
+            const current1RM = calcBrzycki1RM(load, r);
             const best1RM = (serverStats.best_1rm && serverStats.best_1rm[selectedExId]) || 0;
             const prevBadge = document.getElementById("selectedExPrev");
 
@@ -1371,7 +1489,7 @@
             const btn = document.getElementById("submitBtn");
             btn.disabled = !valid;
             btn.innerHTML = valid
-                ? `<span>Сохранить подход (${w} кг × ${r})</span>`
+                ? `<span>Сохранить подход (${formatLoad(load)} × ${r})</span>`
                 : `<span>Укажи вес и повторения</span>`;
         }
 
@@ -1379,24 +1497,33 @@
         function sendWorkout() {
             hideKeyboard();
 
-            const w = parseWeightValue();
+            const ex = EXERCISES.find(e => e.id === selectedExId);
+            const bw = !!(ex && ex.bodyweight);
             const r = parseRepsValue();
-            if (w <= 0 || r <= 0) return;
+            const load = currentLoad();
+            if (load <= 0 || r <= 0) return;
 
             haptic('heavy');
-            historyMap[selectedExId] = { weight: w, reps: r };
+
+            // Для упражнений с собственным весом в поле weight уходит отягощение
+            // (0 в режиме "self"), а для остальных — рабочий вес.
+            const sentWeight = bw
+                ? (bwMode === "weighted" ? parseWeightValue() : 0)
+                : parseWeightValue();
+            historyMap[selectedExId] = { weight: sentWeight, reps: r, bw: bw ? bwMode : undefined };
             localStorage.setItem("gym_ex_history", JSON.stringify(historyMap));
 
             const data = {
                 exercise: String(selectedExId),
-                weight: String(w),
-                reps: String(r)
+                weight: String(sentWeight),
+                reps: String(r),
+                bodyweight: bw
             };
 
             if (tg && tg.sendData) {
                 tg.sendData(JSON.stringify(data));
             } else {
-                showToast(`Тест: ${data.exercise} — ${w} кг × ${r}`);
+                showToast(`Тест: ${data.exercise} — ${formatLoad(load)} × ${r}`);
                 renderExercises();
             }
         }

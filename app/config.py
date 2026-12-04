@@ -33,6 +33,9 @@ def _resolve_db_path() -> Path:
 # и при запуске из другой папки создавалась бы пустая база.
 DB_PATH = _resolve_db_path()
 
+# Папка для сохранения графиков аналитических отчётов (PNG).
+CHARTS_DIR = BASE_DIR / "charts"
+
 ALLOWED_USERS = [
     620662427, 820377256, 790778656, 653728795, 1915845055, 1002240554900,
     1106665883, 662211080, 657249574, 2101539656, 1012533563, 1997944243,
@@ -40,7 +43,7 @@ ALLOWED_USERS = [
 
 # ?v= — кэш-бастер. Меняйте номер при обновлении index.html,
 # иначе Telegram может отдавать закэшированную старую версию веб-приложения.
-WEBAPP_URL = "https://shmu14kvpn.ru/index.html?v=6"
+WEBAPP_URL = "https://shmu14kvpn.ru/index.html?v=7"
 
 
 def is_allowed(user_id: int) -> bool:

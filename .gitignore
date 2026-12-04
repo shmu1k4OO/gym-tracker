@@ -22,3 +22,7 @@ fitness.db-shm
 
 AGENTS.md
 
+# Графики аналитических отчётов
+charts/
+*.png
+
